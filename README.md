@@ -26,6 +26,7 @@ Detection performance is governed by behavioral separability, not classifier cho
 ```
 .
 ├── Adaptive_Honeypot_Deception_Notebook.ipynb   # Exhaustive executed notebook (start here)
+├── E13_Joint_Separability_Certificate.ipynb     # Finite-sample joint separability certificate
 ├── code/
 │   ├── simgen.py             # Event-level session generator (users, hard negatives, A0–A4, mimicry operator)
 │   ├── experiments.py        # Full experimental campaign E1–E12
@@ -56,6 +57,19 @@ python code/experiments.py       # full campaign E1–E12
 python code/theory_analyses.py   # bound verification, EWS, evasion cost
 python code/figures.py           # publication figures
 ```
+
+## Joint separability certificate
+
+`E13_Joint_Separability_Certificate.ipynb` is a self-contained companion notebook (about 2 minutes on a CPU). At each realism level λ it selects a detector on an independent sample, scores it once on 10,000 fresh sessions per class, and converts the result into a finite-sample certificate (one-sided Clopper–Pearson limits, δ = 0.05): an upper bound on the Bayes error and a lower bound on the joint total-variation distance between legitimate and attack behavior. The single-feature ceiling is computed on the same sample for comparison.
+
+| λ | Single-feature TV ≥ | Joint TV ≥ | Bayes error ≤ |
+|---|---|---|---|
+| 0.0 | 0.972 | 0.999 | 0.0004 |
+| 0.6 | 0.803 | 0.995 | 0.0023 |
+| 0.8 | 0.639 | 0.970 | 0.0152 |
+| 1.0 | 0.385 | 0.818 | 0.0910 |
+
+Under full mimicry most of the remaining separability lies in dependence between features, so a low BSI should not be read as near-indistinguishability. The certificate is one-sided: it shows what is achievable, not what is impossible. Results are written to `Outputs/Tables/E13_joint_certificate.{csv,json}` and `Outputs/Figures/joint_certificate.pdf`; two runs give identical output regardless of the Python hash seed.
 
 ## Reproducibility
 
