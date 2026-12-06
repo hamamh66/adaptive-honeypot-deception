@@ -89,6 +89,10 @@ All random seeds are fixed; a complete run reproduces the paper's reported value
 
 Tested with Python 3.11 and scikit-learn 1.x; minor version differences may shift third decimals.
 
+## Archive
+
+Archived on Zenodo: [10.5281/zenodo.24900792](https://doi.org/10.5281/zenodo.24900792) (all versions).
+
 ## Citation
 
 If you use this code, please cite the paper:
