@@ -1,7 +1,7 @@
 # Adaptive Honeypot Deception
 
 **Code, data generator, and experiments for the paper:**
-*Adaptive Honeypot Deception for Detecting Stealthy and Human-Like Cyber Intrusions: A Behavioral-Separability Framework*
+*Risk-Constrained Adaptive Honeypot Deception for Stealthy Intrusion Detection: A Reproducible Intelligent-System Evaluation*
 Naif Alsharabi, Talal Alshammari, Shoayee Alotaibi, Ali Alferaidi, Amr Jadi, and Habib Hamam.
 
 This repository reproduces **every number, table, and figure** reported in the paper. It contains an event-level session simulator with an attacker realism continuum, a 19-feature behavioral analytics pipeline, the Behavioral Separability Index (BSI) with its detectability bounds, and the full experimental campaign (realism sweep, hard negatives, leave-one-strategy-out, sequential early detection, calibration, imbalance/noise robustness, and evasion-cost analysis).
@@ -25,38 +25,21 @@ Detection performance is governed by behavioral separability, not classifier cho
 
 ```
 .
-├── Adaptive_Honeypot_Deception_Notebook.ipynb   # Exhaustive executed notebook (start here)
+├── Adaptive_Honeypot_Deception_Notebook.ipynb   # Event-level study: executed notebook (start here)
 ├── E13_Joint_Separability_Certificate.ipynb     # Finite-sample joint separability certificate
-├── code/
-│   ├── simgen.py             # Event-level session generator (users, hard negatives, A0–A4, mimicry operator)
-│   ├── experiments.py        # Full experimental campaign E1–E12
-│   ├── theory_analyses.py    # Bound verification, early-warning score, evasion cost
-│   └── figures.py            # Publication figures
+├── E14_Risk_Constrained_Deployment.ipynb        # Deployment-policy benchmark with certified budgets
+├── Data/                                        # Generated datasets (CSV)
 ├── Outputs/
-│   └── Adaptive_Honeypot_Deception/
-│       ├── Data/Generated/   # Generated datasets (easy + main, CSV)
-│       ├── Tables/           # All result tables (CSV)
-│       ├── Figures/          # All figures (PNG)
-│       └── Outputs_Summary.txt
+│   ├── Tables/                                  # Result tables (CSV, JSON)
+│   └── Figures/                                 # Figures
 └── README.md
 ```
 
 ## Quick start
 
-### Option 1 — Notebook (recommended)
-
-Open `Adaptive_Honeypot_Deception_Notebook.ipynb` locally or in Google Colab and *Run all*. The notebook is fully self-contained (no imports from `code/`), organized in 25 modules mirroring the paper's experiments, and writes all outputs to `Outputs/` (or `MyDrive/Outputs/` on Colab).
+Open `Adaptive_Honeypot_Deception_Notebook.ipynb` locally or in Google Colab and *Run all*. The notebook is fully self-contained, organized in 25 modules mirroring the paper's experiments, and writes all outputs to `Outputs/` (or `MyDrive/Outputs/` on Colab).
 
 Runtime: ~15–25 minutes on a standard CPU.
-
-### Option 2 — Scripts
-
-```bash
-pip install numpy pandas scipy scikit-learn matplotlib
-python code/experiments.py       # full campaign E1–E12
-python code/theory_analyses.py   # bound verification, EWS, evasion cost
-python code/figures.py           # publication figures
-```
 
 ## Joint separability certificate
 
@@ -70,6 +53,25 @@ python code/figures.py           # publication figures
 | 1.0 | 0.385 | 0.818 | 0.0910 |
 
 Under full mimicry most of the remaining separability lies in dependence between features, so a low BSI should not be read as near-indistinguishability. The certificate is one-sided: it shows what is achievable, not what is impossible. Results are written to `Outputs/Tables/E13_joint_certificate.{csv,json}` and `Outputs/Figures/joint_certificate.pdf`; two runs give identical output regardless of the Python hash seed.
+
+## Deployment-policy benchmark with certified budgets
+
+`E14_Risk_Constrained_Deployment.ipynb` is a self-contained request-level benchmark (about 5 minutes on a CPU, seeds 101–505). Each session has 20 requests; after request 5 a policy adds 0, 1, 2 or 4 contextual decoys. Every session is simulated under all four actions with common random numbers, so policies are compared on paired traces. Budgets: at most 1 decoy per session and 0.05 decoy reads per legitimate session, on average.
+
+Policies: no deployment, static decoy, random, a validation-selected risk rule, a learned counterfactual policy (unconstrained and constrained), and a gate whose two budgets are enforced by conformal risk control.
+
+| Scenario | Policy | Sensitive reads per attack | Decoys/session | Legitimate diversion |
+|---|---|---|---|---|
+| Matched | No deployment | 7.64 | 0.00 | 0.000 |
+| Matched | Static (1 decoy) | 6.80 | 1.00 | 0.043 |
+| Matched | Risk rule | 5.51 | 0.98 | 0.020 |
+| Matched | Learned constrained | 5.59 | 0.92 | 0.019 |
+| Matched | Certified gate | 5.52 | 0.97 | 0.021 |
+| Decoy-aware attackers | Learned constrained | 7.00 (from 7.59) | 0.92 | 0.017 |
+| Legitimate shift | Certified gate | 5.53 | 1.32 | 0.129 |
+| Legitimate shift | Certified gate, recalibrated | 5.95 | 0.55 | 0.011 |
+
+Risk-conditioned deployment removes about two sensitive reads per attack within both budgets; a simple risk rule does as well as the learned policy. Most of the benefit is lost against decoy-aware attackers, and under a shift in legitimate behavior every policy exceeds its budgets until it is recalibrated. Per-seed results, paired differences, and selection grids are in `Outputs/Tables/E14_controller_*`. The benchmark is synthetic and rests on stated behavioral assumptions, which are fixed at the top of the notebook.
 
 ## Reproducibility
 
@@ -93,8 +95,8 @@ If you use this code, please cite the paper:
 
 ```bibtex
 @article{alsharabi2026adaptive,
-  title   = {Adaptive Honeypot Deception for Detecting Stealthy and Human-Like
-             Cyber Intrusions: A Behavioral-Separability Framework},
+  title   = {Risk-Constrained Adaptive Honeypot Deception for Stealthy Intrusion
+             Detection: A Reproducible Intelligent-System Evaluation},
   author  = {Alsharabi, Naif and Alshammari, Talal and Alotaibi, Shoayee and
              Alferaidi, Ali and Jadi, Amr and Hamam, Habib},
   year    = {2026},
